@@ -1,6 +1,6 @@
 [package]
 name = "dirdash"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 description = "Jump to any folder on your disk with ranked suggestions, from PowerShell or CMD"
 license = "MIT"

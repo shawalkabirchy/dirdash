@@ -44,21 +44,31 @@ another drive, a folder someone just told you about), want to see the choices be
 
 ## Install / uninstall
 
-**From a release (no Rust needed):** download `dirdash-<version>-windows-x64.zip` from
-[Releases](https://github.com/shawalkabirchy/dirdash/releases), unzip it, open PowerShell in that folder and run:
+**From a release (no Rust needed):**
+
+1. Download `dirdash-<version>-windows-x64.zip` from [Releases](https://github.com/shawalkabirchy/dirdash/releases).
+2. Right-click it and choose **Extract All**.
+3. In the extracted `dirdash-<version>-windows-x64` folder, double-click **`install.cmd`**.
+   Because dirdash isn't code-signed, Windows may ask whether to run it: choose **Run**
+   (or **More info → Run anyway**).
+4. Open a new terminal window.
+
+To remove dirdash, double-click **`uninstall.cmd`** in the same folder. Keep the folder, or download the zip again later.
+
+Prefer the terminal? In the extracted folder, run what those two files run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1     # adds to PATH, hooks your PowerShell profiles (5.1, and 7 if installed), scans drives
 powershell -ExecutionPolicy Bypass -File .\uninstall.ps1   # removes all of it
 ```
 
-(`-ExecutionPolicy Bypass` lets this one run of the installer start, because Windows blocks scripts downloaded from the internet.)
+(`-ExecutionPolicy Bypass` applies to that one run of the installer, because Windows blocks scripts downloaded from the internet. It changes no settings.)
 
 Windows PowerShell 5.1 blocks *all* scripts by default, including your profile, where dirdash loads.
 If yours does, the installer explains and asks before switching your account to `RemoteSigned`
 (scripts made on your PC run; downloaded ones still need a signature). Uninstalling leaves that setting as it is.
 
-**From source:** clone the repo and run the same `install.ps1`; it builds with Rust (`rustup`) first.
+**From source:** clone the repo and run `install.cmd` (or `install.ps1`); it builds with Rust (`rustup`) first.
 
 No admin rights needed. Then open a new terminal window.
 
