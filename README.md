@@ -49,11 +49,15 @@ another drive, a folder someone just told you about), want to see the choices be
 1. Download `dirdash-<version>-windows-x64.zip` from [Releases](https://github.com/shawalkabirchy/dirdash/releases).
 2. Right-click it and choose **Extract All**.
 3. In the extracted `dirdash-<version>-windows-x64` folder, double-click **`install.cmd`**.
-   Because dirdash isn't code-signed, Windows may ask whether to run it: choose **Run**
-   (or **More info → Run anyway**).
+   Windows will warn that the file "doesn't have a valid digital signature that verifies its publisher".
+   That's expected: dirdash isn't code-signed, and Windows shows this for any unsigned download. Click **Run**.
+   (If you see "Windows protected your PC" instead, click **More info → Run anyway**.)
 4. Open a new terminal window.
 
-To remove dirdash, double-click **`uninstall.cmd`** in the same folder. Keep the folder, or download the zip again later.
+To remove dirdash, double-click **`uninstall.cmd`** in the same folder (the same warning appears; click **Run**).
+Keep the folder, or download the zip again later.
+
+To skip the warning: before extracting, right-click the zip, choose **Properties**, tick **Unblock**, then click **OK**.
 
 Prefer the terminal? In the extracted folder, run what those two files run:
 
