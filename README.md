@@ -19,6 +19,29 @@ No full paths, no switching drives first.
 
 In the list: type to narrow, **↑ ↓** or **Tab** to move, **Enter** to jump, **Esc** to cancel.
 
+## dirdash or zoxide?
+
+[zoxide](https://github.com/ajeetdsouza/zoxide) is the popular, mature tool for jumping between folders,
+and dirdash borrows two of its ideas: your last word must match the folder's own name, and visits
+are weighted by "frecency" with zoxide's formula. The main difference is where suggestions come from:
+zoxide knows the folders you have visited, while dirdash also lists every folder on your drives.
+
+| | dirdash | zoxide |
+|---|---|---|
+| Folders it can suggest | every folder on your fixed drives, visited or not | folders you have visited (or imported from z, autojump and others) |
+| Order of matches | how well the name matches, plus your visits, where you are, and how deep it is | your visits (frecency) |
+| `j foo` / `z foo` | shows a ranked list; Enter takes the top one | jumps straight to the best match |
+| Picking from a list | built in, also from `cd foo` + Tab in PowerShell | `zi foo`, which needs [fzf](https://github.com/junegunn/fzf); `z foo` Space+Tab in bash, fish and zsh |
+| CMD | built in | through [clink](https://github.com/chrisant996/clink) and the clink-zoxide plugin |
+| Platforms and shells | Windows: PowerShell 5.1 and 7, CMD | Linux, macOS, Windows and more; bash, zsh, fish, PowerShell, Nushell and others |
+| Disk scanning | keeps a list of every folder (about 3 MB for 34,000 folders) and refreshes it daily in the background | none: it stores only the folders you visit |
+| Maturity | new (0.1.x), not code-signed | years of wide use; in winget, Scoop, Homebrew and most Linux distros |
+
+**zoxide fits better** if you work across several operating systems or shells, or you like `z foo` jumping
+instantly without a list.
+**dirdash fits better** if you're on Windows and want to reach folders you haven't opened yet (a fresh clone,
+another drive, a folder someone just told you about), want to see the choices before jumping, or use CMD.
+
 ## Install / uninstall
 
 **From a release (no Rust needed):** download `dirdash-<version>-windows-x64.zip` from
@@ -49,10 +72,10 @@ No admin rights needed. Then open a new terminal window.
 A drive has thousands of folders containing "proj", so ranking is what makes this usable.
 See the top of `src/rank.rs` for the full rules; in short:
 
-1. **The last word must match the folder's own name.** `proj` finds `D:\Projects`,
+1. **The last word must match the folder's own name** (the same rule zoxide uses). `proj` finds `D:\Projects`,
    not the 5,000 folders inside it. This alone cuts thousands of matches down to a few hundred.
 2. **Match quality** gives a base score: exact 100 › starts-with 85 › word-start 70 › contains 55 › fuzzy ≤45.
-3. **Your habits** add up to +60: folders you visit often and recently ("frecency").
+3. **Your habits** add up to +60: folders you visit often and recently ("frecency", with zoxide's weights).
 4. **Where you are** adds +25 for folders right inside the current one.
 5. **Noise sinks**: deep folders, Program Files/AppData, and dot-folders lose points.
 

@@ -4,7 +4,7 @@
 //!
 //! 1. The LAST word you type must match the folder's own name, not just a
 //!    parent folder. `proj` finds `D:\Projects`, but not the 5,000 folders
-//!    that happen to live inside it.
+//!    that happen to live inside it. (zoxide uses the same rule.)
 //! 2. Earlier words must appear earlier in the path, in order. `work api`
 //!    finds `D:\Work\backend\api`. `d:` as the first word means "on drive D".
 //! 3. How well the name matches gives the base score:

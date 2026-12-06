@@ -3,6 +3,7 @@
 //! Each visit adds 1 point. When it is used for ranking, the score is
 //! multiplied by how recent the last visit was ("frecency" = frequency + recency):
 //!   last hour x4, last day x2, last week x0.5, older x0.25.
+//! These are the same weights zoxide uses (https://github.com/ajeetdsouza/zoxide/wiki/Algorithm).
 //! When the total grows past a limit, every score shrinks by 10%, so old
 //! habits fade and folders you stopped using eventually drop out.
 
