@@ -15,12 +15,16 @@ if ($parts -contains $bin) {
 }
 $envKey.Close()
 
-if (Test-Path -LiteralPath $PROFILE) {
-    $lines = @(Get-Content -LiteralPath $PROFILE)
-    $kept = $lines | Where-Object { $_ -notmatch "dirdash\.exe' init powershell" -and $_ -notlike '# dirdash: smart folder jumping*' }
+# Windows PowerShell 5.1 and PowerShell 7 profiles.
+$docs = [Environment]::GetFolderPath('MyDocuments')
+foreach ($p in (Join-Path $docs 'WindowsPowerShell\Microsoft.PowerShell_profile.ps1'),
+               (Join-Path $docs 'PowerShell\Microsoft.PowerShell_profile.ps1')) {
+    if (-not (Test-Path -LiteralPath $p)) { continue }
+    $lines = @(Get-Content -LiteralPath $p)
+    $kept = @($lines | Where-Object { $_ -notmatch "dirdash\.exe' init powershell" -and $_ -notlike '# dirdash: smart folder jumping*' })
     if ($kept.Count -ne $lines.Count) {
-        Set-Content -LiteralPath $PROFILE -Encoding UTF8 -Value $kept
-        Write-Host "Removed the dirdash line from $PROFILE."
+        Set-Content -LiteralPath $p -Encoding UTF8 -Value $kept
+        Write-Host "Removed the dirdash line from $p."
     }
 }
 

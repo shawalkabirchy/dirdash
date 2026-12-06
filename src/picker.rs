@@ -12,6 +12,7 @@ use crate::console::{Console, Key};
 use crate::rank::{rank, Candidate, Context, Query, Scored};
 
 const MAX_RESULTS: usize = 200;
+const PROMPT: &str = "dirdash>";
 const INLINE_MAX_ROWS: i32 = 12;
 const INLINE_MIN_ROWS: i32 = 7;
 
@@ -136,8 +137,9 @@ fn frame(ui: &Ui, top: i32, height: i32, width: i32) -> String {
     let goto = |s: &mut String, row: usize| s.push_str(&format!("\x1b[{};1H\x1b[2K", top as usize + row + 1));
 
     goto(&mut s, 0);
-    s.push_str("\x1b[1;36mdirdash>\x1b[0m ");
-    s.push_str(&tail(&ui.query, w.saturating_sub(7)));
+    s.push_str(&format!("\x1b[1;36m{PROMPT}\x1b[0m "));
+    // The prompt, a space, the query and the 1-column cursor block must fit in `w`.
+    s.push_str(&tail(&ui.query, w.saturating_sub(PROMPT.len() + 2)));
     s.push_str("\x1b[7m \x1b[0m");
 
     for r in 0..rows {
@@ -232,6 +234,31 @@ mod tests {
         assert_eq!(n, "Projects");
         assert!(p.starts_with('…') && p.ends_with("folder\\"));
         assert!(p.width() + n.width() <= 20);
+    }
+
+    /// What the terminal shows for one drawn row: text without the escape codes.
+    fn visible(s: &str) -> String {
+        let mut out = String::new();
+        let mut chars = s.chars();
+        while let Some(c) = chars.next() {
+            if c == '\x1b' {
+                chars.by_ref().find(|c| c.is_ascii_alphabetic());
+            } else {
+                out.push(c);
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn a_long_query_never_wraps_the_line() {
+        let ctx = Context::new(r"C:\", r"C:\Users\me");
+        for width in [30, 80] {
+            let ui = Ui { cands: &[], ctx: &ctx, query: "x".repeat(200), hits: Vec::new(), total: 0, sel: 0, scroll: 0 };
+            let drawn = frame(&ui, 0, 5, width);
+            let first = drawn.split("\x1b[2;1H").next().unwrap();
+            assert!(visible(first).width() < width as usize, "query line overflows at width {width}");
+        }
     }
 
     #[test]

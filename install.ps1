@@ -50,17 +50,50 @@ if (($path -split ';') -notcontains $bin) {
 $envKey.Close()
 if (($env:Path -split ';') -notcontains $bin) { $env:Path = "$env:Path;$bin" }
 
-Write-Host "3/4 Hooking into your PowerShell profile ($PROFILE)..." -ForegroundColor Cyan
-if (-not (Test-Path -LiteralPath $PROFILE)) { New-Item -ItemType File -Force $PROFILE | Out-Null }
-if (-not (Select-String -LiteralPath $PROFILE -SimpleMatch "dirdash.exe' init powershell" -Quiet)) {
-    # Guarded, because the profile may sync (OneDrive) to PCs where dirdash isn't installed.
-    $q = $exe.Replace("'", "''")
-    $line = "if (Test-Path -LiteralPath '$q') { Invoke-Expression (& '$q' init powershell | Out-String) }"
-    Add-Content -LiteralPath $PROFILE -Encoding UTF8 -Value "`r`n$profileComment`r`n$line"
+Write-Host '3/4 Hooking into PowerShell...' -ForegroundColor Cyan
+# Windows PowerShell 5.1 (built into Windows) and PowerShell 7 (pwsh) each have their own profile.
+$docs = [Environment]::GetFolderPath('MyDocuments')
+$hasPwsh7 = [bool](Get-Command pwsh -ErrorAction SilentlyContinue) -or (Test-Path -LiteralPath (Join-Path $docs 'PowerShell'))
+$targets = @(@{ Name = 'Windows PowerShell 5.1'; Path = Join-Path $docs 'WindowsPowerShell\Microsoft.PowerShell_profile.ps1' })
+if ($hasPwsh7) { $targets += @{ Name = 'PowerShell 7'; Path = Join-Path $docs 'PowerShell\Microsoft.PowerShell_profile.ps1' } }
+# Guarded, because the profile may sync (OneDrive) to PCs where dirdash isn't installed.
+$q = $exe.Replace("'", "''")
+$line = "if (Test-Path -LiteralPath '$q') { Invoke-Expression (& '$q' init powershell | Out-String) }"
+foreach ($t in $targets) {
+    if (-not (Test-Path -LiteralPath $t.Path)) { New-Item -ItemType File -Force $t.Path | Out-Null }
+    if (-not (Select-String -LiteralPath $t.Path -SimpleMatch "dirdash.exe' init powershell" -Quiet)) {
+        Add-Content -LiteralPath $t.Path -Encoding UTF8 -Value "`r`n$profileComment`r`n$line"
+    }
+    Write-Host "    $($t.Name): $($t.Path)"
 }
-$policy = Get-ExecutionPolicy
-if ($policy -in 'Restricted', 'AllSigned', 'Undefined') {
-    Write-Warning "PowerShell won't run your profile under execution policy '$policy'. Fix it with:  Set-ExecutionPolicy -Scope CurrentUser RemoteSigned"
+if (-not $hasPwsh7) { Write-Host '    (PowerShell 7 not found. If you install it later, run install.ps1 again.)' }
+# Windows PowerShell 5.1 blocks all scripts by default, your profile included, so the dirdash line
+# would never run there. (PowerShell 7 allows scripts made on this PC by default.)
+function Invoke-WindowsPowerShell([string]$command) {
+    # Runs in a fresh Windows PowerShell 5.1. This installer's own "-ExecutionPolicy Bypass" is passed
+    # on to child processes in $env:PSExecutionPolicyPreference and would hide the real setting.
+    $ErrorActionPreference = 'Continue'
+    $saved = $env:PSExecutionPolicyPreference
+    Remove-Item Env:PSExecutionPolicyPreference -ErrorAction SilentlyContinue
+    try { & (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -NoProfile -Command $command }
+    finally { if ($saved) { $env:PSExecutionPolicyPreference = $saved } }
+}
+$blocked = 'Restricted', 'AllSigned', 'Undefined'
+$policy = Invoke-WindowsPowerShell 'Get-ExecutionPolicy'
+if ($policy -in $blocked) {
+    Write-Host "    Windows PowerShell is set to block scripts ('$policy'), including your profile, so dirdash would not load there." -ForegroundColor Yellow
+    Write-Host '    The usual fix is RemoteSigned for your account only: scripts made on this PC run, downloaded ones still need a signature.' -ForegroundColor Yellow
+    $answer = 'n'
+    try { $answer = Read-Host '    Allow that now? [Y/n]' } catch { }   # no answer possible when run non-interactively
+    if ($answer -notmatch '^\s*n') {
+        Invoke-WindowsPowerShell 'Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force'
+        $policy = Invoke-WindowsPowerShell 'Get-ExecutionPolicy'
+    }
+    if ($policy -in $blocked) {
+        Write-Warning "Windows PowerShell still blocks your profile ('$policy'), so dirdash won't load there (cmd.exe works). To fix it later:  Set-ExecutionPolicy -Scope CurrentUser RemoteSigned"
+    } else {
+        Write-Host "    Windows PowerShell now runs your profile ('$policy')."
+    }
 }
 
 Write-Host '4/4 Scanning your drives (first time can take ~20s, after that under a second)...' -ForegroundColor Cyan

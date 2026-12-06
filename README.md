@@ -1,6 +1,6 @@
 # dirdash
 
-Jump to any folder on your disk from PowerShell or CMD by typing a few letters.
+Jump to any folder on your disk from PowerShell (Windows PowerShell 5.1 and PowerShell 7) or CMD by typing a few letters.
 No full paths, no switching drives first.
 
 ![dirdash demo: cd proj + Tab shows a ranked list of folders; j gs jumps to Game Studio; j inv jumps to Invoices](docs/demo.gif)
@@ -25,11 +25,15 @@ In the list: type to narrow, **↑ ↓** or **Tab** to move, **Enter** to jump, 
 [Releases](https://github.com/shawalkabirchy/dirdash/releases), unzip it, open PowerShell in that folder and run:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\install.ps1     # adds to PATH, hooks your PowerShell profile, scans drives
+powershell -ExecutionPolicy Bypass -File .\install.ps1     # adds to PATH, hooks your PowerShell profiles (5.1, and 7 if installed), scans drives
 powershell -ExecutionPolicy Bypass -File .\uninstall.ps1   # removes all of it
 ```
 
-(`-ExecutionPolicy Bypass` is needed because Windows blocks scripts downloaded from the internet.)
+(`-ExecutionPolicy Bypass` lets this one run of the installer start, because Windows blocks scripts downloaded from the internet.)
+
+Windows PowerShell 5.1 blocks *all* scripts by default, including your profile, where dirdash loads.
+If yours does, the installer explains and asks before switching your account to `RemoteSigned`
+(scripts made on your PC run; downloaded ones still need a signature). Uninstalling leaves that setting as it is.
 
 **From source:** clone the repo and run the same `install.ps1`; it builds with Rust (`rustup`) first.
 
