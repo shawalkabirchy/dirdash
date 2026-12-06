@@ -3,6 +3,8 @@ name = "dirdash"
 version = "0.1.0"
 edition = "2021"
 description = "Jump to any folder on your disk with ranked suggestions, from PowerShell or CMD"
+license = "MIT"
+repository = "https://github.com/shawalkabirchy/dirdash"
 
 [dependencies]
 jwalk = "0.8"

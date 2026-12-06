@@ -1,6 +1,6 @@
 <#
   Installs dirdash for your user account (no admin needed):
-    1. builds dirdash.exe (needs Rust: https://rustup.rs)
+    1. uses the dirdash.exe next to this script (release zip), or builds it (needs Rust: https://rustup.rs)
     2. copies dirdash.exe and j.cmd to %LOCALAPPDATA%\dirdash\bin and adds that folder to your PATH
     3. adds one line to your PowerShell profile so `j` and `cd <word> + Tab` work
     4. scans your drives once
@@ -23,13 +23,20 @@ public static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint Msg, UIntPtr wP
     [void][Dirdash.Native]::SendMessageTimeout([IntPtr]0xffff, 0x1A, [UIntPtr]::Zero, 'Environment', 2, 5000, [ref]$result)
 }
 
-Write-Host '1/4 Building dirdash...' -ForegroundColor Cyan
-cargo build --release --manifest-path (Join-Path $PSScriptRoot 'Cargo.toml')
-if ($LASTEXITCODE -ne 0) { throw 'Build failed. Is Rust installed? See https://rustup.rs' }
+# The release zip ships dirdash.exe next to this script; a source checkout builds it.
+$built = Join-Path $PSScriptRoot 'dirdash.exe'
+if (Test-Path -LiteralPath $built) {
+    Write-Host '1/4 Using the included dirdash.exe' -ForegroundColor Cyan
+} else {
+    Write-Host '1/4 Building dirdash...' -ForegroundColor Cyan
+    cargo build --release --manifest-path (Join-Path $PSScriptRoot 'Cargo.toml')
+    if ($LASTEXITCODE -ne 0) { throw 'Build failed. Is Rust installed? See https://rustup.rs' }
+    $built = Join-Path $PSScriptRoot 'target\release\dirdash.exe'
+}
 
 Write-Host "2/4 Copying to $bin and adding it to your PATH..." -ForegroundColor Cyan
 New-Item -ItemType Directory -Force $bin | Out-Null
-Copy-Item (Join-Path $PSScriptRoot 'target\release\dirdash.exe') $exe -Force
+Copy-Item -LiteralPath $built $exe -Force
 & $exe init cmd | Set-Content -Encoding Ascii (Join-Path $bin 'j.cmd')
 
 # Edit the registry value directly so entries like %USERPROFILE%\... keep working.

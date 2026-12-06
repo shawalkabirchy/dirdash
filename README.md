@@ -29,12 +29,24 @@ In the list: type to narrow, **↑ ↓** or **Tab** to move, **Enter** to jump, 
 
 ## Install / uninstall
 
+**From a release (no Rust needed):** download `dirdash-<version>-windows-x64.zip` from
+[Releases](https://github.com/shawalkabirchy/dirdash/releases), unzip it, open PowerShell in that folder and run:
+
 ```powershell
-.\install.ps1      # builds, adds to PATH, hooks your PowerShell profile, scans drives
-.\uninstall.ps1    # removes all of it
+powershell -ExecutionPolicy Bypass -File .\install.ps1     # adds to PATH, hooks your PowerShell profile, scans drives
+powershell -ExecutionPolicy Bypass -File .\uninstall.ps1   # removes all of it
 ```
 
-Needs Rust (`rustup`) to build. No admin rights needed.
+(`-ExecutionPolicy Bypass` is needed because Windows blocks scripts downloaded from the internet.)
+
+**From source:** clone the repo and run the same `install.ps1`; it builds with Rust (`rustup`) first.
+
+No admin rights needed. Then open a new terminal window.
+
+> **Windows Defender warning?** dirdash.exe isn't code-signed, and Defender's machine-learning
+> scan sometimes flags new unsigned programs (e.g. "Bearfoos.A!ml"). The full source is here;
+> you can build it yourself, and please report false positives at
+> https://www.microsoft.com/wdsi/filesubmission.
 
 ## How the ranking works
 
@@ -72,3 +84,7 @@ See why something ranked where it did:
 | `%LOCALAPPDATA%\dirdash\` | `index.txt` (folders), `history.tsv` (visits) |
 
 The index refreshes itself in the background once it is a day old, or run `dirdash index` any time.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
