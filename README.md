@@ -3,15 +3,7 @@
 Jump to any folder on your disk from PowerShell or CMD by typing a few letters.
 No full paths, no switching drives first.
 
-```
-PS C:\Users\you> cd proj        ← press Tab here
-dirdash> proj
->  C:\Users\you\Projects
-   D:\Work\Projects
-   C:\Users\you\old-projects
-   ...
-  top 200 of 288  ·  ↑↓/Tab move  ·  Enter jump  ·  Esc cancel  ·  * = visited before
-```
+![dirdash demo: cd proj + Tab shows a ranked list of folders; j gs jumps to Game Studio; j inv jumps to Invoices](docs/demo.gif)
 
 ## Use
 
